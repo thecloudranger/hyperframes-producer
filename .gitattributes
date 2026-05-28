@@ -1,0 +1,4 @@
+*.md linguist-detectable
+CHANGELOG.md linguist-detectable=false
+README.md linguist-detectable=false
+README.md linguist-documentation
