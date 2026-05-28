@@ -1,5 +1,7 @@
 # hyperframes-producer
 
+![demo](demo.gif)
+
 A Claude Code skill for end-to-end video production with [HyperFrames](https://hyperframes.dev) and local TTS, from concept to rendered MP4.
 
 ```
