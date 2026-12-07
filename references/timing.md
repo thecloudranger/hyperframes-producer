@@ -16,7 +16,8 @@ drift when the voice or model changes:
 ]
 ```
 
-- `scripts/el_vo.py` (ElevenLabs) writes it, along with `words.json`.
+- `scripts/vo.py` writes it, along with `words.json`, for both Kokoro (the default) and
+  ElevenLabs.
 - In a local `generate_vo.py` ([local-tts.md](local-tts.md)), keep a running total:
   `start = sum(len(chunk) for chunk in previous) / sr`, add each chunk's length and the
   `silence_ms` gap, and dump the list next to the wav.

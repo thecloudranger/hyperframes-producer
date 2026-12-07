@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.1.0 — 2026-12-07
+
+### Changed
+- `scripts/el_vo.py` is now `scripts/vo.py`, with `--engine kokoro` (the default, free and
+  local) or `--engine elevenlabs`. Both write the same `segments.json` and `words.json`;
+  Kokoro's word timings come from local `transcribe`, respelled to match the script.
+- Docs say plainly that no paid account is needed, show the one-time Kokoro setup, and
+  warn that signed-in `media-use` voice bills HeyGen credits unless you pass
+  `--provider kokoro`.
+
 ## v2.0.0 — 2026-12-07
 
 Rebuilt as a layer on the official HyperFrames skills (0.10.x).
