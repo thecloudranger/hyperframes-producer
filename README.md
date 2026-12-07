@@ -7,8 +7,9 @@ on top of the official HyperFrames skills and adds three things:
 - **A style library.** Five looks that have shipped, written down with their numbers:
   motif chase, missing bars, dot-matrix receipt, brick wall and blueprint sheets, plus a
   shared house look (HUD, palette, type, grain, flurry, lockup).
-- **Voice-first timing.** Generate the voiceover first (ElevenLabs, HeyGen, Kokoro, or a
-  local clone), record when each line starts, and cut the picture on the words.
+- **Voice-first timing.** Generate the voiceover first (free local Kokoro by default;
+  ElevenLabs, HeyGen or a local clone if you have them), record when each line starts, and
+  cut the picture on the words.
 - **Sound from code.** A music bed and effects generated from the same schedule as the
   picture, mastered to −16 LUFS.
 
@@ -30,8 +31,9 @@ npx skills add thecloudranger/hyperframes-producer
 
 Or clone it into `~/.claude/skills/hyperframes-producer`.
 
-You need Node 22.19+, FFmpeg, and Python 3. `scripts/synth.py` also needs numpy (`uv run
---with numpy …` handles it).
+You need Node 22.19+, FFmpeg and Python 3. For the free voice, install Kokoro's package
+once: `pip install kokoro-onnx soundfile`. `scripts/synth.py` also needs numpy (`uv run
+--with numpy …` handles it). No paid account is needed for any of it.
 
 ## Use
 
@@ -44,9 +46,9 @@ walks through the one idea, three storylines to pick from, a spec, the voice, th
 
 | Route | Needs |
 |---|---|
-| ElevenLabs (`scripts/el_vo.py`) | Your own `ELEVENLABS_API_KEY` in the shell. Lines are cached, so re-runs are free |
+| Kokoro (`scripts/vo.py`, the default) | Nothing paid: local, no key, 12 voices |
+| ElevenLabs (`scripts/vo.py --engine elevenlabs`) | Your own `ELEVENLABS_API_KEY` in the shell. Lines are cached, so re-runs are free |
 | HeyGen voice through `/media-use` | A free HyperFrames sign-in gives 3 minutes a month; more costs credits |
-| Kokoro (`npx hyperframes tts`) | Nothing. Good for drafts |
 | Qwen3-TTS / Chatterbox | Apple Silicon or a patient CPU; clones a voice from a short clip |
 
 Keys are read from the environment and never written into a project.
@@ -63,7 +65,7 @@ references/scene-template.md layout, root, scene and caption templates
 references/heygen.md         what HeyGen and HyperFrames offer now, and what it costs
 references/local-tts.md      Qwen3-TTS and Chatterbox setup and quirks
 references/whisper-guide.md  when a transcript mishears
-scripts/el_vo.py             ElevenLabs voiceover with word timings
+scripts/vo.py                voiceover with line and word timings (Kokoro or ElevenLabs)
 scripts/synth.py             music bed and effects from a JSON schedule
 ```
 

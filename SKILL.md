@@ -19,7 +19,7 @@ through `/media-use`, commands through `/hyperframes-cli`, ready-made blocks thr
 | Need | Where |
 |---|---|
 | A look that's been to production | [references/styles/](references/styles/README.md): five styles plus the shared house look |
-| Voiceover routes and settings | [references/voice.md](references/voice.md), `scripts/el_vo.py`, [references/local-tts.md](references/local-tts.md) |
+| Voiceover routes and settings | [references/voice.md](references/voice.md), `scripts/vo.py`, [references/local-tts.md](references/local-tts.md) |
 | Scene timing from the voice | [references/timing.md](references/timing.md) |
 | Music bed and effects in code | [references/sound.md](references/sound.md), `scripts/synth.py` |
 | Project layout, scene and caption templates | [references/scene-template.md](references/scene-template.md) |
@@ -72,16 +72,18 @@ Write one short spoken line per scene, following the rules in
 [voice.md](references/voice.md): plain speech, rounded numbers, never a command read
 aloud, no lists of three. Then pick a route:
 
-- **ElevenLabs** for a public launch: `python3 scripts/el_vo.py script.json --voice <id>
-  --tempo 1.1`, with `ELEVENLABS_API_KEY` from the shell. Never write a key into the
-  project.
-- **HeyGen voice** through `/media-use`, when signed in: word timings come back directly.
-- **Kokoro** (`npx hyperframes tts`) to draft without a key. Lock the picture, then swap
-  in the final voice.
+- **Kokoro, the default and free:** `python3 scripts/vo.py script.json`. Local, no key,
+  no account; needs `pip install kokoro-onnx soundfile` once (see voice.md).
+- **ElevenLabs, optional:** `python3 scripts/vo.py script.json --engine elevenlabs
+  --voice <id> --tempo 1.1`, with `ELEVENLABS_API_KEY` from the shell. Never write a key
+  into the project.
+- **HeyGen voice** through `/media-use`: word timings come back directly. Signed in, it
+  bills credits unless you pass `--provider kokoro`.
 - **Local cloning** (Qwen3-TTS, Chatterbox) when the voice must be yours and offline:
   [local-tts.md](references/local-tts.md).
 
-Each route ends with `assets/segments.json` (line starts) and word timings.
+Each route ends with `assets/segments.json` (line starts) and word timings. Draft on
+Kokoro and swap the voice later: the re-time is one run.
 
 ### 5. Time it to the voice
 

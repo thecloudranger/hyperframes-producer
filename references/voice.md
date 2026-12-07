@@ -6,17 +6,34 @@ Pick a route, write the script for the ear, generate it first, and let it set th
 
 | Route | Quality | Word timings | Cost | Use when |
 |---|---|---|---|---|
-| **ElevenLabs** (`scripts/el_vo.py`) | Best for a launch | Yes, `/with-timestamps` | Your own plan; reads `ELEVENLABS_API_KEY` | The film ships publicly |
-| **HeyGen voice** via `/media-use` (`media-use resolve --type voice`) | Good | Yes, returned directly | 3 free minutes a month signed in (`npx hyperframes auth login`), then credits; cloning needs a plan | You already use HeyGen, or want timings without a transcription pass |
-| **Kokoro** via `npx hyperframes tts` | Fine for drafts | Transcribe after | Free, local, 12 voices, `--speed` | Drafts, timing passes, no key |
+| **Kokoro** (`scripts/vo.py`, the default) | Good for drafts and plain narration | Yes, via local `transcribe` | Free, local, 12 voices; needs `pip install kokoro-onnx soundfile` once | Always works, no key or account |
+| **ElevenLabs** (`scripts/vo.py --engine elevenlabs`) | Best for a launch | Yes, `/with-timestamps` | Your own plan; reads `ELEVENLABS_API_KEY` | The film ships publicly and you have a key |
+| **HeyGen voice** via `/media-use` (`media-use resolve --type voice`) | Good | Yes, returned directly | 3 free minutes a month signed in (`npx hyperframes auth login`), then credits; cloning needs a plan | You already use HeyGen |
 | **Qwen3-TTS / Chatterbox** (MLX or PyTorch) | Good, clonable | Transcribe after | Free, local, heavy | You need your own voice cloned offline ([local-tts.md](local-tts.md)) |
 
-**Never put a key in the project.** Scripts read keys from the environment. Without
-`ELEVENLABS_API_KEY`, fall back to Kokoro and say so: the timing work carries over when
-the final voice is generated.
+Nothing here needs a paid account. `scripts/vo.py` uses Kokoro unless you pass
+`--engine elevenlabs`, and both engines write the same `segments.json` and `words.json`,
+so you can draft free, lock the picture, then swap the voice and re-time with one run.
 
-Draft with Kokoro, lock the picture, then generate the final voice and re-time: the
-generator reads `segments.json`, so the re-time is one command.
+**Never put a key in the project.** Scripts read keys from the environment.
+
+**Signed in to HyperFrames, `media-use resolve --type voice` uses paid HeyGen speech by
+default.** Pass `--provider kokoro` (or `--local-only`) to keep it free.
+
+### Kokoro setup (once)
+
+`npx hyperframes tts` runs Kokoro-82M locally but needs its Python package:
+
+```bash
+pip install kokoro-onnx soundfile
+# or keep it in a venv and point HyperFrames at it:
+uv venv ~/.venvs/kokoro && uv pip install --python ~/.venvs/kokoro/bin/python kokoro-onnx soundfile
+export HYPERFRAMES_PYTHON=~/.venvs/kokoro/bin/python
+```
+
+The first run downloads the model; after that it works offline. Voices: `npx hyperframes
+tts --list` (`am_michael`, `am_adam`, `bm_george`, `af_heart` and more, plus Spanish,
+French, Hindi, Italian, Japanese, Portuguese and Chinese).
 
 ## Writing for the ear
 
@@ -35,7 +52,7 @@ These come from a launch voiceover that went through many rejected takes:
 - Spell the product name the way it's said ("builder wrapped"), and let the captions
   write it properly.
 
-## ElevenLabs settings that worked
+## ElevenLabs settings that worked (optional upgrade)
 
 - Newest model (`eleven_v4` at the time of writing). The previous generation sounded
   dated next to it.
@@ -49,9 +66,12 @@ These come from a launch voiceover that went through many rejected takes:
   and you can re-take single lines.
 
 ```bash
+python3 scripts/vo.py script.json                              # Kokoro, free
+python3 scripts/vo.py script.json --voice bm_george --speed 1.1
+
 export ELEVENLABS_API_KEY=...            # from your own shell or a password manager
-python3 scripts/el_vo.py script.json --voice <voice_id> --tempo 1.1
-python3 scripts/el_vo.py script.json --voice <voice_id> --retake l3 l5
+python3 scripts/vo.py script.json --engine elevenlabs --voice <voice_id> --tempo 1.1
+python3 scripts/vo.py script.json --engine elevenlabs --voice <voice_id> --retake l3 l5
 ```
 
 `script.json` is a list of `{"id": "l1", "text": "..."}`. Output: `assets/vo/l1.wav`…,
