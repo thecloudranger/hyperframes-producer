@@ -1,7 +1,5 @@
 # hyperframes-producer
 
-![demo](demo.gif)
-
 A Claude Code skill for faceless tech videos made with [HyperFrames](https://github.com/heygen-com/hyperframes):
 launch films, dev-tool teasers, "your year in numbers" posts, system explainers. It sits
 on top of the official HyperFrames skills and adds three things:
@@ -15,6 +13,13 @@ on top of the official HyperFrames skills and adds three things:
   picture, mastered to −16 LUFS.
 
 Tested against HyperFrames 0.10.x.
+
+## Made with it
+
+| [builderwrapped](https://builderwrapped.com) | [zap](https://getzap.dev) | [Hallway Wire](https://hallwaywire.com) |
+|---|---|---|
+| ![builderwrapped launch: stat sheets cut on the voice](media/builderwrapped.gif) | ![zap launch: worktrees fill the disk, zap clears them](media/zap.gif) | ![Hallway Wire launch: a keynote's launches pile up](media/hallwaywire.gif) |
+| Blueprint sheets, ElevenLabs voice, code-generated bed | Terminal and disk-bar story, kinetic type | Data chart into the real product UI |
 
 ## Install
 
