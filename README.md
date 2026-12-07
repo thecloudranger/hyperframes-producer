@@ -1,153 +1,79 @@
 # hyperframes-producer
 
-![demo](demo.gif)
+A Claude Code skill for faceless tech videos made with [HyperFrames](https://github.com/heygen-com/hyperframes):
+launch films, dev-tool teasers, "your year in numbers" posts, system explainers. It sits
+on top of the official HyperFrames skills and adds three things:
 
-A Claude Code skill for end-to-end video production with [HyperFrames](https://hyperframes.dev) and local TTS, from concept to rendered MP4.
+- **A style library.** Five looks that have shipped, written down with their numbers:
+  motif chase, missing bars, dot-matrix receipt, brick wall and blueprint sheets, plus a
+  shared house look (HUD, palette, type, grain, flurry, lockup).
+- **Voice-first timing.** Generate the voiceover first (ElevenLabs, HeyGen, Kokoro, or a
+  local clone), record when each line starts, and cut the picture on the words.
+- **Sound from code.** A music bed and effects generated from the same schedule as the
+  picture, mastered to −16 LUFS.
 
-```
-concept > storyboard > TTS voiceover > transcription > scene calibration
-> caption overlay > HTML animation > render
-```
+Tested against HyperFrames 0.10.x.
 
-One config file controls the entire pipeline. Switch TTS models, voices, and reference audio without touching Python.
+## Made with it
 
----
+| [builderwrapped](https://builderwrapped.com) | [zap](https://getzap.dev) | [Hallway Wire](https://hallwaywire.com) |
+|---|---|---|
+| ![builderwrapped launch: stat sheets cut on the voice](media/builderwrapped.gif) | ![zap launch: worktrees fill the disk, zap clears them](media/zap.gif) | ![Hallway Wire launch: a keynote's launches pile up](media/hallwaywire.gif) |
+| Blueprint sheets, ElevenLabs voice, code-generated bed | Terminal and disk-bar story, kinetic type | Data chart into the real product UI |
 
-## What It Does
-
-- **Concept analysis** extracts the core claim, naive model, and reveal before any production work
-- **Storyboard** builds a scene table with timing, energy arc, and transition plan
-- **Approval gate** presents the scene plan and TTS model choice before generating anything
-- **Config-driven TTS** via `vo_config.json` controls backend, voice, reference audio, pace, and silence gaps
-- **Multi-backend support**: Qwen3-TTS MLX, Chatterbox MLX (fp16/6bit/turbo), PyTorch Chatterbox, Kokoro
-- **Voice cloning** via reference audio for Chatterbox (audio only) and Qwen3-TTS (audio + transcript)
-- **Scene calibration** uses anchor phrase detection in the Whisper transcript to produce `data-start`/`data-duration` values
-- **Caption overlay** builds phrase-grouped captions from Whisper word timestamps, inlined as JS (no fetch())
-- **Sub-composition architecture** keeps root under 100 lines and each scene under 320
-
----
-
-## Installation
-
-### Claude Code
+## Install
 
 ```bash
-git clone https://github.com/thecloudranger/hyperframes-producer \
-  ~/.claude/skills/hyperframes-producer
+npx skills add heygen-com/hyperframes          # the official skills this builds on
+npx skills add thecloudranger/hyperframes-producer
 ```
 
-The skill loads automatically as `hyperframes-producer` in Claude Code.
+Or clone it into `~/.claude/skills/hyperframes-producer`.
 
-### Claude Projects
+You need Node 22.19+, FFmpeg, and Python 3. `scripts/synth.py` also needs numpy (`uv run
+--with numpy …` handles it).
 
-Upload `SKILL.md` as a project file. Reference it in your system prompt or ask Claude to read it.
+## Use
 
-### Manual
+Ask your agent for the video, for example: "make a 20-second teaser for my CLI in the
+motif chase style" or "a 40-second narrated launch video from these numbers". The skill
+walks through the one idea, three storylines to pick from, a spec, the voice, the build,
+`check` and review, and a preview before anything renders.
 
-Copy `SKILL.md` into your Claude system prompt or custom instructions.
+## Voice
 
----
+| Route | Needs |
+|---|---|
+| ElevenLabs (`scripts/el_vo.py`) | Your own `ELEVENLABS_API_KEY` in the shell. Lines are cached, so re-runs are free |
+| HeyGen voice through `/media-use` | A free HyperFrames sign-in gives 3 minutes a month; more costs credits |
+| Kokoro (`npx hyperframes tts`) | Nothing. Good for drafts |
+| Qwen3-TTS / Chatterbox | Apple Silicon or a patient CPU; clones a voice from a short clip |
 
-## Dependencies
+Keys are read from the environment and never written into a project.
 
-### HyperFrames
-
-```bash
-npm install -g hyperframes
-```
-
-### TTS backends (install what you need)
-
-```bash
-# Qwen3-TTS + Chatterbox via MLX (macOS Apple Silicon)
-pip install mlx mlx-audio soundfile numpy
-
-# Chatterbox via PyTorch (any platform)
-pip install chatterbox-tts torchaudio soundfile
-
-# Transcription (required for scene calibration and captions)
-brew install whisper-cpp        # macOS
-# apt-get install whisper-cpp   # Linux
-
-# Kokoro preset voices (no cloning, any platform)
-pip install kokoro-onnx soundfile
-```
-
----
-
-## Quick Start
-
-Open a project folder and say:
+## What's inside
 
 ```
-Create a HyperFrames explainer video for [your topic]
+SKILL.md                     the workflow
+references/styles/           the five styles and the house look
+references/voice.md          routes, script rules, ElevenLabs settings
+references/timing.md         segments.json, word timings, the root duration
+references/sound.md          bed and effect recipes, mixing
+references/scene-template.md layout, root, scene and caption templates
+references/heygen.md         what HeyGen and HyperFrames offer now, and what it costs
+references/local-tts.md      Qwen3-TTS and Chatterbox setup and quirks
+references/whisper-guide.md  when a transcript mishears
+scripts/el_vo.py             ElevenLabs voiceover with word timings
+scripts/synth.py             music bed and effects from a JSON schedule
 ```
 
-Claude runs the full production pipeline and asks for approval before generating audio or writing HTML.
+## Credits
 
-To specify a backend upfront:
-
-```
-Create a HyperFrames explainer video for [topic].
-Use Qwen3-TTS with Ryan voice, energetic delivery.
-```
-
----
-
-## vo_config.json
-
-The pipeline creates this file in your project directory. Edit it to switch backends without touching code:
-
-```json
-{
-  "backend": "mlx-qwen3",
-  "ref_audio": null,
-  "ref_text": null,
-  "silence_ms": 600,
-  "qwen_model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-bf16",
-  "qwen_voice": "Ryan",
-  "qwen_instruct": "Confident, fast-paced, energetic delivery.",
-  "mlx_model": "mlx-community/chatterbox-fp16",
-  "kokoro_voice": "am_michael",
-  "exaggeration": 0.4,
-  "temperature": 0.8,
-  "device": "cpu"
-}
-```
-
-Full field reference: [`references/vo-config.md`](references/vo-config.md)
-
----
-
-## TTS Backends
-
-| Backend | Platform | Generation (200 words) | Quality |
-|---|---|---|---|
-| Qwen3-TTS 1.7B MLX | macOS arm64 | ~3 min | ★★★★★ |
-| Chatterbox fp16 MLX | macOS arm64 | ~8 min | ★★★★ |
-| Chatterbox PyTorch CPU | Any | ~10-15 min | ★★★★★ |
-| Kokoro preset | Any | <1 min | ★★★ |
-
-Setup, model sizes, and voice cloning details: [`references/tts-backends.md`](references/tts-backends.md)
-
----
-
-## References
-
-- [`references/tts-backends.md`](references/tts-backends.md) - backend setup, model sizes, voice cloning, performance
-- [`references/whisper-guide.md`](references/whisper-guide.md) - Whisper quirk patterns, anchor phrase design, NOT FOUND investigation
-- [`references/vo-config.md`](references/vo-config.md) - full `vo_config.json` field reference
-
----
-
-## Related Skills
-
-- [`hyperframes`](https://github.com/hyperframes/skills) - composition authoring rules, GSAP patterns, data attributes
-- [`hyperframes-media`](https://github.com/hyperframes/skills) - TTS, transcription, background removal CLI commands
-- [`hyperframes-cli`](https://github.com/hyperframes/skills) - lint, preview, render commands
-
----
+The house look's motion grammar (one motif that transforms, a persistent HUD, a beat
+grid, the flurry and bookend lockup) is inspired by
+[Herk Edit Kit](https://github.com/nateherkai/herk-edit-kit) by Nate Herk (MIT). None of
+its text or brand assets are copied here.
 
 ## License
 
-MIT - see [LICENSE](LICENSE)
+MIT, see [LICENSE](LICENSE).

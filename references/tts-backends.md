@@ -104,7 +104,7 @@ Without this patch: `TypeError: 'NoneType' object is not callable` on load.
 pip install kokoro-onnx soundfile
 ```
 
-**No voice cloning.** 54 preset voices across 10 languages.
+**No voice cloning.** 12 bundled voices (`npx hyperframes tts --list`), with `--speed`.
 
 **Usage:**
 ```bash

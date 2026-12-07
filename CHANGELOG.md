@@ -1,6 +1,36 @@
 # Changelog
 
-## v1.0.0 — 2025-05-28
+## v2.0.0 — 2026-12-07
+
+Rebuilt as a layer on the official HyperFrames skills (0.10.x).
+
+### Added
+- Style library: motif chase, missing bars, dot-matrix receipt, brick wall, blueprint
+  sheets, and the shared house look.
+- `scripts/el_vo.py`: ElevenLabs voiceover with word timings and per-line caching; the key
+  comes from the environment.
+- `scripts/synth.py`: music bed and effects generated from a JSON schedule.
+- Voice-first timing: `assets/segments.json` from the generator replaces transcript
+  anchors (anchors stay as a fallback for single recordings).
+- References for voice, timing, sound, scene templates, and current HeyGen and
+  HyperFrames features with their costs.
+
+### Changed
+- Workflow follows upstream: three storylines and one stop, SPEC.md, `check --json`,
+  `snapshot --review` and REVIEW.md, preview before render.
+- Scene template uses `#root`, matching ids, `fromTo`, exits, and no per-scene CDN
+  scripts. Media lives in `assets/`; captions are one captions-track host with timed
+  groups.
+- Renders use `--quality looks` to iterate and `delivery` to ship.
+- Transcription: `small.en` for English (the default), Parakeet when installed; the
+  transcript is at `assets/transcript.json`; the root duration comes from the audio file.
+- Local TTS detail moved to `references/local-tts.md`. Kokoro has 12 bundled voices.
+
+### Removed
+- Dip-to-black between every scene, the `hyperframes-media` skill reference, and the
+  320-line hard limit (now a tip).
+
+## v1.0.0 — 2026-05-28
 
 Initial release.
 
