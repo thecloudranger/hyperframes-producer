@@ -6,7 +6,7 @@ How to design stable anchor phrases for `recalibrate.py` and what to do when Whi
 
 ## How Anchor Phrases Work
 
-`recalibrate.py` finds known 3–4 word sequences in `transcript.json` to locate scene boundaries. Each anchor marks the START of a new scene. The script applies a 0.5s buffer before the anchor timestamp to give the animation time to settle.
+`recalibrate.py` (see [timing.md](timing.md)) finds known 3–4 word sequences in `assets/transcript.json` to locate scene boundaries. Each anchor marks the START of a new scene. The script applies a 0.5s buffer before the anchor timestamp to give the animation time to settle.
 
 ```python
 anchors = [
@@ -55,7 +55,7 @@ When `recalibrate.py` prints `NOT FOUND`, run:
 ```bash
 python3 -c "
 import json
-words = json.load(open('transcript.json'))
+words = json.load(open('assets/transcript.json'))
 for w in words:
     if START < w['start'] < END:
         print(f\"{w['start']:.2f}s  {w['text']}\")
@@ -142,20 +142,22 @@ This is faster than re-transcribing and produces perfectly synced captions.
 
 ---
 
-## Whisper Model Selection
+## Model selection
 
-| Model | Size | When to use |
-|---|---|---|
-| `tiny` | 75 MB | Quick testing only |
-| `base` | 142 MB | Short clips, very clear audio |
-| `small` | 466 MB | **Default** — most content |
-| `medium` | 1.5 GB | Noisy audio, lots of jargon |
-| `large-v3` | 3.1 GB | Production quality, technical vocabulary |
+`npx hyperframes transcribe` picks an engine with `--engine auto`: Parakeet if it is
+installed (`npx hyperframes models install parakeet`: more accurate and 5–10× faster),
+otherwise whisper.cpp, whose runtime it installs itself. `--engine heygen` is a billed
+cloud option that adds `--speakers`.
 
-**Never use `.en` suffix models** (`small.en`, `medium.en`) unless the audio is confirmed English — `.en` models translate non-English audio to English instead of transcribing it.
-
-The `hyperframes transcribe` command defaults to `small`. For heavy technical vocabulary, upgrade to `medium`:
+| Audio | Model |
+|---|---|
+| English speech | `small.en` (the default) |
+| English speech over music | `medium.en` |
+| Another language | `small --language xx` (a `.en` model would translate it) |
+| Heavy jargon, still wrong | `medium.en`, then fix captions from the script (below) |
 
 ```bash
-npx hyperframes transcribe voiceover.wav --model medium
+npx hyperframes transcribe assets/voiceover.wav --model medium.en
 ```
+
+The transcript lands in `assets/transcript.json`; the command prints the path.

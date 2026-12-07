@@ -191,7 +191,7 @@ HuggingFace model ID for `mlx-fp16`, `mlx-6bit`, or `mlx-turbo` backends. Overri
 **Type:** string  
 **Default:** `"am_michael"`
 
-Voice ID for the Kokoro backend. Run `npx hyperframes tts --list` to see all 54 options.
+Voice ID for the Kokoro backend. Run `npx hyperframes tts --list` to see the 12 bundled voices.
 
 Common picks:
 - `af_heart` — warm, professional female
